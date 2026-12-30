@@ -1,39 +1,34 @@
 
 import socket
+import json
 from time import perf_counter
 
-
-HOST = "chloe.local"
-PORT = 5000
+from src.network.protocol import send_message, receive_message
 
 
-def main():
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
-        client.settimeout(5)
+class Client:
+    def __init__(self, host="chloe.local", port=5000, timeout=10):
+        self.host = host
+        self.port = port
+        self.timeout = timeout
 
-        start = perf_counter()
+    def send(self, metadata, image=b""):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
+            client.settimeout(self.timeout)
 
-        client.connect((HOST, PORT))
+            start = perf_counter()
+            client.connect((self.host, self.port))
+            connection_ms = (perf_counter() - start) * 1000
 
-        connection_ms = (perf_counter() - start) * 1000
+            start = perf_counter()
 
-        print(f"Connected to {HOST}:{PORT}")
-        print(f"Connection time: {connection_ms:.2f} ms")
+            send_message(client, metadata, image)
+            response, _ = receive_message(client)
 
-        message = "Hello Chloe, this is Scout!"
+            transfer_ms = (perf_counter() - start) * 1000
 
-        start = perf_counter()
-
-        client.sendall(message.encode("utf-8"))
-
-        response = client.recv(1024)
-
-        elapsed = (perf_counter() - start) * 1000
-
-        print(f"Sent: {message}")
-        print(f"Received: {response.decode('utf-8')}")
-        print(f"Request-response time: {elapsed:.2f} ms")
-
-
-if __name__ == "__main__":
-    main()
+            return {
+                "response": response,
+                "connection_ms": round(connection_ms, 2),
+                "transfer_ms": round(transfer_ms, 2)
+            }
