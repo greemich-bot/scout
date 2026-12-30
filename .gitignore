@@ -1,0 +1,18 @@
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment and credentials
+.env
+.env.*
+
+# Development
+.vscode/
+.DS_Store
+
+# Captured data
+data/
+*.log
