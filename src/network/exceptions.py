@@ -5,3 +5,6 @@ class ProtocolError(Exception):
 
 class ObservationRejectedError(Exception):
     """The server rejected an observation."""
+
+class PayloadError(Exception):
+    """A stored observation payload could not be loaded."""
